@@ -365,6 +365,7 @@
 
 .about-origin-panel--garments {
   background: linear-gradient(135deg, #dcd5cb 0%, #c4bbb0 100%);
+  align-items: flex-start;
 }
 
 .about-origin-garments {

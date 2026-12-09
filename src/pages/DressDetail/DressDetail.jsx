@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, ShoppingBag, Sparkles, Star, Zap } from 'lucide-react';
+import { ArrowLeft, Check, ShoppingBag, Star, Zap } from 'lucide-react';
 import { Button } from '../../components/buttons/Button';
 import { useCart } from '../../context/CartContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -127,36 +127,6 @@ export function DressDetail() {
               </div>
             </div>
 
-            {/* Structured Dress Specifications */}
-            <div className="dress-specs">
-              <h2 className="dress-specs__heading">
-                <Sparkles size={16} aria-hidden="true" />
-                <span>Dress Details</span>
-              </h2>
-              <dl className="dress-specs__list">
-                <div>
-                  <dt>Fabric</dt>
-                  <dd>{dress.details.fabric}</dd>
-                </div>
-                <div>
-                  <dt>Craftsmanship</dt>
-                  <dd>{dress.details.craftsmanship}</dd>
-                </div>
-                <div>
-                  <dt>Silhouette</dt>
-                  <dd>{dress.details.silhouette}</dd>
-                </div>
-                <div>
-                  <dt>Occasion</dt>
-                  <dd>{dress.details.occasion}</dd>
-                </div>
-                <div>
-                  <dt>Care</dt>
-                  <dd>{dress.details.care}</dd>
-                </div>
-              </dl>
-            </div>
-
             <div className="dress-actions">
               <Button
                 size="lg"
@@ -195,6 +165,35 @@ export function DressDetail() {
               >
                 Add to Bag
               </Button>
+            </div>
+
+            {/* Structured Dress Specifications */}
+            <div className="dress-specs">
+              <h2 className="dress-specs__heading">
+                <span>Dress Details</span>
+              </h2>
+              <dl className="dress-specs__list">
+                <div>
+                  <dt>Fabric</dt>
+                  <dd>{dress.details.fabric}</dd>
+                </div>
+                <div>
+                  <dt>Craftsmanship</dt>
+                  <dd>{dress.details.craftsmanship}</dd>
+                </div>
+                <div>
+                  <dt>Silhouette</dt>
+                  <dd>{dress.details.silhouette}</dd>
+                </div>
+                <div>
+                  <dt>Occasion</dt>
+                  <dd>{dress.details.occasion}</dd>
+                </div>
+                <div>
+                  <dt>Care</dt>
+                  <dd>{dress.details.care}</dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>

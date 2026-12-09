@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ExternalLink, MapPin, Minus, Plus, Send } from 'lucide-react';
 import * as THREE from 'three';
 import contactHeroWoman from '../../assets/images/contact-hero-woman.png';
-import contactLaceWoman from '../../assets/images/contact-lace-woman.png';
+import contactBlueDress from '../../assets/images/contact-blue-dress.png';
 import { Button } from '../../components/buttons/Button';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { studioApi } from '../../services/api';
@@ -372,8 +372,8 @@ export function Contact() {
 
                 <div className="contact-intro-visual">
                   <img
-                    src={contactLaceWoman}
-                    alt="Elyra black floral lace midi dress showcase"
+                    src={contactBlueDress}
+                    alt="Elyra sapphire-blue dress showcase"
                     className="contact-intro-img"
                   />
                 </div>
