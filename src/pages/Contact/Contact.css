@@ -1,7 +1,7 @@
 .contact-page {
   background-color: #ffffff;
   color: var(--color-ink);
-  padding-top: calc(var(--navbar-height) + clamp(1.5rem, 3.5vh, 2.5rem));
+  padding-top: clamp(0.6rem, 1.5vh, 1.1rem);
 }
 
 .contact-hero-section {
@@ -30,8 +30,8 @@
   line-height: 0.94;
   text-transform: uppercase;
   color: #ffffff;
-  margin-top: clamp(1rem, 3.2vh, 2.4rem);
-  margin-bottom: clamp(1.8rem, 4vh, 3rem);
+  margin-top: 0.25rem;
+  margin-bottom: clamp(1.1rem, 2.5vh, 2rem);
   pointer-events: none;
   mix-blend-mode: difference;
 }
