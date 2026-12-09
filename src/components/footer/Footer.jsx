@@ -1,7 +1,9 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
-import lehengaImg from '../../assets/images/lehenga-3d.png';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import * as THREE from 'three';
 import { BRAND, NAV_LINKS } from '../../utils/constants';
+import { DRESSES } from '../../utils/dresses';
 import './Footer.css';
 
 const BOTTOM_LEGAL = [
@@ -19,6 +21,260 @@ const SECTION_IDS = {
   '/testimonials': 'testimonials-section',
   '/contact': 'contact-section',
 };
+
+const FOOTER_RACK_DRESSES = [
+  { dress: DRESSES[0], x: -0.7, restY: 0.16 },
+  { dress: DRESSES[3], x: 0.7, restY: -0.16 },
+];
+
+function createMiniClothGeometry(width, height, depthScale = 1.2) {
+  const geo = new THREE.PlaneGeometry(width, height, 20, 28);
+  geo.translate(0, -height / 2, 0);
+
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const u = x / (width / 2);
+    const v = -y / height;
+
+    const torsoCurve = Math.sin(Math.min(v * 2.5, 1) * Math.PI * 0.5);
+    const wrapZ = -(u * u) * 0.08 * depthScale * torsoCurve;
+    const skirtFactor = Math.max(0, (v - 0.3) / 0.7);
+    const pleatZ = Math.sin(u * Math.PI * 6) * 0.022 * depthScale * skirtFactor * skirtFactor;
+
+    pos.setZ(i, wrapZ + pleatZ);
+  }
+
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function FooterRack3D() {
+  const mountRef = useRef(null);
+  const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return undefined;
+
+    container.innerHTML = '';
+
+    const scene = new THREE.Scene();
+    const rodY = 3.45;
+    const rodZ = 0.2;
+    const dressHeight = 2.84;
+
+    const camera = new THREE.PerspectiveCamera(
+      34,
+      container.clientWidth / Math.max(container.clientHeight, 1),
+      0.1,
+      30
+    );
+
+    const updateCamera = (w, h) => {
+      const aspect = Math.max(w / Math.max(h, 1), 0.75);
+      const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(34 / 2));
+      const minZForHeight = 5.65;
+      const minZForWidth = 1.98 / (aspect * tanHalfFov);
+      camera.aspect = w / Math.max(h, 1);
+      camera.position.set(0, 2.02, Math.max(minZForHeight, minZForWidth));
+      camera.lookAt(0, 1.98, 0.12);
+      camera.updateProjectionMatrix();
+    };
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    container.appendChild(renderer.domElement);
+
+    updateCamera(container.clientWidth, container.clientHeight);
+
+    scene.add(new THREE.HemisphereLight(0xfffaf3, 0x3b342f, 1.55));
+
+    const keyLight = new THREE.DirectionalLight(0xfff7ec, 1.6);
+    keyLight.position.set(-2.4, 5.2, 4.8);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xeef3ff, 0.75);
+    fillLight.position.set(3.2, 2.8, 3.6);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffe6cc, 0.55);
+    rimLight.position.set(0, 4.2, -3.5);
+    scene.add(rimLight);
+
+    // Single brushed steel hanging bar sized cleanly for 2 dresses
+    const steelMat = new THREE.MeshStandardMaterial({
+      color: 0xe6eaf2,
+      roughness: 0.2,
+      metalness: 0.92,
+    });
+    const capMat = new THREE.MeshStandardMaterial({
+      color: 0xc2c8d2,
+      roughness: 0.28,
+      metalness: 0.86,
+    });
+
+    const barLength = 3.04;
+    const barGeo = new THREE.CylinderGeometry(0.036, 0.036, barLength, 28);
+    barGeo.rotateZ(Math.PI / 2);
+    const barMesh = new THREE.Mesh(barGeo, steelMat);
+    barMesh.position.set(0, rodY, rodZ);
+    scene.add(barMesh);
+
+    for (const ex of [-barLength / 2, barLength / 2]) {
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.042, 24), capMat);
+      cap.rotation.z = Math.PI / 2;
+      cap.position.set(ex, rodY, rodZ);
+      scene.add(cap);
+    }
+
+    const loader = new THREE.TextureLoader();
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const hitTargets = [];
+    const entries = [];
+
+    FOOTER_RACK_DRESSES.forEach(({ dress, x, restY }, index) => {
+      const root = new THREE.Group();
+      root.position.set(x, rodY + 0.04, rodZ);
+
+      const width = dressHeight * (dress.front.w / dress.front.h);
+      const tex = loader.load(dress.front.src);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(maxAniso, 8);
+
+      const mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        transparent: true,
+        alphaTest: 0.01,
+        roughness: 0.62,
+        metalness: 0.06,
+        side: THREE.DoubleSide,
+      });
+
+      const clothMesh = new THREE.Mesh(createMiniClothGeometry(width, dressHeight, 1.25), mat);
+      clothMesh.rotation.y = restY;
+      root.add(clothMesh);
+
+      const hitMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, dressHeight, 0.7),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.position.set(0, -dressHeight / 2, 0);
+      hitMesh.userData.slug = dress.slug;
+      hitMesh.userData.index = index;
+      root.add(hitMesh);
+      hitTargets.push(hitMesh);
+
+      scene.add(root);
+      entries.push({ root, clothMesh, restY, index, hoverMix: 0 });
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-99, -99);
+    let hoveredIndex = -1;
+
+    const updatePointer = (clientX, clientY) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    };
+
+    const onPointerMove = (e) => {
+      updatePointer(e.clientX, e.clientY);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hitTargets, false);
+      hoveredIndex = hits.length > 0 ? hits[0].object.userData.index : -1;
+      renderer.domElement.style.cursor = hoveredIndex !== -1 ? 'pointer' : 'default';
+    };
+
+    const onPointerLeave = () => {
+      hoveredIndex = -1;
+      renderer.domElement.style.cursor = 'default';
+    };
+
+    const onClick = (e) => {
+      updatePointer(e.clientX, e.clientY);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hitTargets, false);
+      if (hits.length > 0) {
+        navigateRef.current(`/dress/${hits[0].object.userData.slug}`);
+      }
+    };
+
+    renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointerleave', onPointerLeave);
+    renderer.domElement.addEventListener('click', onClick);
+
+    const onResize = () => {
+      if (!container) return;
+      const w = container.clientWidth;
+      const h = Math.max(container.clientHeight, 1);
+      renderer.setSize(w, h);
+      updateCamera(w, h);
+    };
+    window.addEventListener('resize', onResize);
+
+    const clock = new THREE.Clock();
+    let frameId = 0;
+
+    const animate = () => {
+      frameId = window.requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      entries.forEach((entry) => {
+        const isHovered = hoveredIndex === entry.index;
+        const targetMix = isHovered ? 1 : 0;
+        entry.hoverMix += (targetMix - entry.hoverMix) * Math.min(1, delta * 5.5);
+
+        const sway = Math.sin(elapsed * 1.15 + entry.index * 1.6) * 0.022;
+        entry.clothMesh.rotation.y = THREE.MathUtils.lerp(entry.restY + sway, 0, entry.hoverMix);
+        const s = THREE.MathUtils.lerp(1, 1.045, entry.hoverMix);
+        entry.root.scale.set(s, s, s);
+      });
+
+      renderer.render(scene, camera);
+    };
+
+    animate();
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', onResize);
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
+      renderer.domElement.removeEventListener('click', onClick);
+      scene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (obj.material.map) obj.material.map.dispose();
+          obj.material.dispose();
+        }
+      });
+      renderer.dispose();
+      container.innerHTML = '';
+    };
+  }, []);
+
+  return (
+    <div
+      ref={mountRef}
+      className="footer__rack-canvas"
+      role="img"
+      aria-label="Two 3D Elyra couture dresses hanging on a brushed steel garment bar"
+    />
+  );
+}
 
 function SocialCircles() {
   return (
@@ -59,7 +315,6 @@ function SocialCircles() {
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
 
   const handleSectionLink = (event, path) => {
     const id = SECTION_IDS[path];
@@ -69,14 +324,6 @@ export function Footer() {
         event.preventDefault();
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    }
-  };
-
-  const handleGoHome = () => {
-    if (pathname === '/') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      navigate('/');
     }
   };
 
@@ -138,27 +385,11 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Visual Feature Card */}
+          {/* Two 3D Hanger Dresses Card */}
           <div className="footer__visual-col">
-            <button
-              type="button"
-              className="footer__visual-card"
-              onClick={handleGoHome}
-              aria-label="Go to Home section"
-            >
-              <img
-                src={lehengaImg}
-                alt="Elyra signature Zari Lehenga silhouette"
-                className="footer__visual-img"
-              />
-              <span className="footer__visual-scrim" aria-hidden="true" />
-              <span className="footer__go-home-pill">
-                <span className="footer__go-home-arrow" aria-hidden="true">
-                  <ArrowUpRight size={16} strokeWidth={2.2} />
-                </span>
-                <span className="footer__go-home-label">Go to Home</span>
-              </span>
-            </button>
+            <div className="footer__rack-card">
+              <FooterRack3D />
+            </div>
           </div>
         </div>
 
