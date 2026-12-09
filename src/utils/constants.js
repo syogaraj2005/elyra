@@ -8,10 +8,9 @@ export const BRAND = {
 };
 
 export const NAV_LINKS = [
-  { label: 'Home', path: '/' },
+  { label: 'Best Seller', path: '/' },
+  { label: 'Shop', path: '/products' },
   { label: 'About', path: '/about' },
-  { label: 'Products', path: '/products' },
   { label: 'Trending', path: '/trending' },
-  { label: 'Testimonials', path: '/testimonials' },
   { label: 'Contact', path: '/contact' },
 ];

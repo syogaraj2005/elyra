@@ -11,7 +11,6 @@ const SECTION_ENTRIES = [
   { path: '/', id: 'home-section' },
   { path: '/products', id: 'products-section' },
   { path: '/trending', id: 'trending-section' },
-  { path: '/testimonials', id: 'testimonials-section' },
 ];
 
 export function Navbar() {
