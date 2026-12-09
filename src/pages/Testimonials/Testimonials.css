@@ -25,7 +25,7 @@
 .testimonials-title {
   font-family: var(--font-display);
   font-size: clamp(2rem, 3.4vw, 2.95rem);
-  font-weight: 500;
+  font-weight: 300;
   letter-spacing: -0.025em;
   line-height: 1.1;
   color: var(--color-ink);
@@ -94,7 +94,7 @@
   font-family: var(--font-sans);
   font-size: clamp(1.15rem, 1.8vw, 1.52rem);
   font-style: italic;
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1.55;
   letter-spacing: -0.01em;
   color: var(--color-ink);
@@ -118,7 +118,7 @@
 
 .testimonials-author__name {
   font-size: clamp(0.98rem, 1.15vw, 1.12rem);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-ink);
   line-height: 1.25;
 }
