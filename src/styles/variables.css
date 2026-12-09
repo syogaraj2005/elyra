@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Design Tokens & CSS Custom Properties
+   ========================================================================== */
+
+:root {
+  /* Color Palette - Editorial Fashion Atelier */
+  --color-bg: #faf8f5;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f2ede6;
+  --color-ink: #181615;
+  --color-ink-muted: #5c5650;
+  --color-ink-subtle: #8a8279;
+  --color-accent: #8c5a3c;
+  --color-accent-hover: #73482f;
+  --color-accent-soft: #f0e4da;
+  --color-border: #e5ded5;
+  --color-border-strong: #cfc4b7;
+  --color-success: #2f6f4e;
+  --color-error: #b53d3d;
+
+  /* Dark Theme Tokens */
+  --color-dark-bg: #141210;
+  --color-dark-surface: #1e1b18;
+  --color-dark-surface-alt: #272320;
+  --color-dark-ink: #f5f1eb;
+  --color-dark-muted: #b8b0a6;
+  --color-dark-border: #332e2a;
+
+  /* Typography */
+  --font-display: 'Georgia', 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3.125rem;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6rem;
+
+  /* Layout */
+  --container-max: 1420px;
+  --navbar-height: 76px;
+
+  /* Radii & Shadows */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 2px 8px rgba(24, 22, 21, 0.05);
+  --shadow-md: 0 10px 30px rgba(24, 22, 21, 0.08);
+  --shadow-lg: 0 20px 45px rgba(24, 22, 21, 0.12);
+
+  /* Transitions */
+  --transition-fast: 160ms ease;
+  --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='dark'] {
+  --color-bg: var(--color-dark-bg);
+  --color-surface: var(--color-dark-surface);
+  --color-surface-alt: var(--color-dark-surface-alt);
+  --color-ink: var(--color-dark-ink);
+  --color-ink-muted: var(--color-dark-muted);
+  --color-border: var(--color-dark-border);
+  --color-border-strong: #4a423b;
+  --color-accent-soft: rgba(140, 90, 60, 0.2);
+}

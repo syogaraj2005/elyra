@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 780" fill="none">
+  <rect width="640" height="780" rx="24" fill="#EFE8DE" />
+  <rect x="44" y="44" width="552" height="692" rx="16" stroke="#CBBBA8" stroke-width="1.5" />
+  <path d="M320 130C352 130 374 156 374 190C374 222 348 250 320 264C292 250 266 222 266 190C266 156 288 130 320 130Z" stroke="#8C5A3C" stroke-width="2" />
+  <path d="M250 286L320 264L390 286L432 456L364 472L356 646H284L276 472L208 456L250 286Z" fill="#DFD2C3" stroke="#8C5A3C" stroke-width="2" />
+  <path d="M320 264V646" stroke="#8C5A3C" stroke-width="1.5" stroke-dasharray="6 6" />
+  <circle cx="320" cy="340" r="6" fill="#8C5A3C" />
+  <circle cx="320" cy="382" r="6" fill="#8C5A3C" />
+  <circle cx="320" cy="424" r="6" fill="#8C5A3C" />
+  <text x="320" y="706" text-anchor="middle" fill="#6F5E4E" font-family="Georgia, serif" font-size="18" letter-spacing="4">ATELIER VESPERA</text>
+</svg>
