@@ -56,54 +56,79 @@
   }
 }
 
-/* Band 1: Hero ELYRA wordmark + centered model */
+/* Band 1: Highlighted 3D ELYRA Backdrop + Interactive 3D Model */
 .about-hero {
   position: relative;
-  min-height: clamp(460px, 74vh, 690px);
+  min-height: clamp(500px, 78vh, 720px);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #ffffff 0%, #fbfaf8 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f8f4ee 100%);
   overflow: hidden;
 }
 
-.about-hero__wordmark {
+.about-hero__glow {
   position: absolute;
   top: 46%;
   left: 50%;
   transform: translate(-50%, -50%);
+  width: min(86vw, 980px);
+  height: clamp(220px, 38vh, 360px);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(214, 180, 150, 0.42) 0%,
+    rgba(240, 228, 218, 0.25) 45%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.about-hero__wordmark {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  transform: translate(-50%, -50%) perspective(900px) rotateX(6deg);
   font-family: var(--font-display);
   font-size: clamp(4.8rem, 15.5vw, 13rem);
-  font-weight: 100;
-  letter-spacing: 0.28em;
+  font-weight: 500;
+  letter-spacing: 0.24em;
   line-height: 1;
-  color: rgba(24, 22, 21, 0.14);
+  color: #362820;
+  text-shadow:
+    0 1px 0 #d5c6b7,
+    0 2px 0 #c6b4a3,
+    0 3px 0 #b7a18e,
+    0 4px 0 #a8907b,
+    0 6px 0 #947a64,
+    0 18px 34px rgba(24, 22, 21, 0.22);
   white-space: nowrap;
   user-select: none;
   pointer-events: none;
+  z-index: 1;
 }
 
 .about-hero__figure {
   position: relative;
   z-index: 2;
-  height: clamp(430px, 68vh, 640px);
+  width: min(560px, 92vw);
+  height: clamp(470px, 74vh, 690px);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
 }
 
-.about-hero__img {
+.about-hero__canvas {
+  width: 100%;
   height: 100%;
-  width: auto;
-  object-fit: contain;
 }
 
-.about-hero__fade {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 24%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 96%);
-  pointer-events: none;
+.about-hero__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
 }
 
 /* Band 2: Editorial Split */

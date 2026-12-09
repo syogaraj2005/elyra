@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Compass, Feather, ShieldCheck } from 'lucide-react';
+import * as THREE from 'three';
 import aboutHeroModel from '../../assets/images/about-hero-model.png';
 import aboutStudioChair from '../../assets/images/about-studio-chair.jpg';
 import aboutTextiles from '../../assets/images/about-textiles.jpg';
@@ -53,6 +54,248 @@ const LOOKBOOK_GALLERY = [
   { src: purpleGownImg, label: 'Amethyst Tiered Gown' },
 ];
 
+function createAboutSculptedGeometry(width, height) {
+  const segX = 36;
+  const segY = 56;
+  const geo = new THREE.PlaneGeometry(width, height, segX, segY);
+  geo.translate(0, height / 2, 0);
+
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const u = x / (width / 2);
+    const v = 1 - y / height;
+
+    const edgeFalloff = Math.max(0, 1 - u * u);
+    const bodyRelief = edgeFalloff * 0.22 * Math.sin(Math.min(v * 1.4, 1) * Math.PI * 0.68);
+    const dressBand = Math.max(0, Math.min(1, (v - 0.24) / 0.56));
+    const pleatRipple = Math.sin(u * Math.PI * 9) * 0.024 * dressBand * edgeFalloff;
+    const bellDepth = Math.pow(dressBand, 1.4) * 0.16 * edgeFalloff;
+
+    pos.setZ(i, bodyRelief + bellDepth + pleatRipple - 0.06);
+  }
+
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function AboutHero3D() {
+  const mountRef = useRef(null);
+
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return undefined;
+
+    container.innerHTML = '';
+
+    const scene = new THREE.Scene();
+    const modelHeight = 3.95;
+    const modelAspect = 348 / 984;
+    const modelWidth = modelHeight * modelAspect;
+
+    const camera = new THREE.PerspectiveCamera(
+      32,
+      container.clientWidth / Math.max(container.clientHeight, 1),
+      0.1,
+      30
+    );
+
+    const updateCamera = (w, h) => {
+      const aspect = Math.max(w / Math.max(h, 1), 0.45);
+      const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(32 / 2));
+      const minZForHeight = 4.45 / (2 * tanHalfFov);
+      const minZForWidth = (modelWidth * 1.45) / (2 * aspect * tanHalfFov);
+      camera.aspect = w / Math.max(h, 1);
+      camera.position.set(0, modelHeight * 0.51, Math.max(minZForHeight, minZForWidth));
+      camera.lookAt(0, modelHeight * 0.49, 0);
+      camera.updateProjectionMatrix();
+    };
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    container.appendChild(renderer.domElement);
+
+    updateCamera(container.clientWidth, container.clientHeight);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8cfc4, 1.45));
+
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.48);
+    keyLight.position.set(-2.4, 5.6, 4.6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 16;
+    keyLight.shadow.camera.left = -2.2;
+    keyLight.shadow.camera.right = 2.2;
+    keyLight.shadow.camera.top = 5;
+    keyLight.shadow.camera.bottom = -1;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xf3f5ff, 0.72);
+    fillLight.position.set(3.2, 3.0, 3.4);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffe6cc, 0.65);
+    rimLight.position.set(0.3, 4.2, -3.6);
+    scene.add(rimLight);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8),
+      new THREE.ShadowMaterial({ opacity: 0.16 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0.02;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const loader = new THREE.TextureLoader();
+    const tex = loader.load(aboutHeroModel);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+
+    const root = new THREE.Group();
+    const mesh = new THREE.Mesh(
+      createAboutSculptedGeometry(modelWidth, modelHeight),
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        transparent: true,
+        alphaTest: 0.05,
+        roughness: 0.58,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+      })
+    );
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    root.add(mesh);
+    scene.add(root);
+
+    let targetYaw = 0;
+    let targetPitch = 0;
+    let currentYaw = 0;
+    let currentPitch = 0;
+    let isPointerInside = false;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragBaseYaw = 0;
+
+    const onPointerEnter = () => {
+      isPointerInside = true;
+    };
+
+    const onPointerMove = (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+
+      if (isDragging) {
+        targetYaw = THREE.MathUtils.clamp(dragBaseYaw + (e.clientX - dragStartX) * 0.008, -0.68, 0.68);
+      } else {
+        targetYaw = THREE.MathUtils.clamp(nx * 0.32, -0.34, 0.34);
+      }
+      targetPitch = THREE.MathUtils.clamp(ny * 0.06, -0.07, 0.07);
+    };
+
+    const onPointerDown = (e) => {
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragBaseYaw = currentYaw;
+      renderer.domElement.style.cursor = 'grabbing';
+    };
+
+    const onPointerUp = () => {
+      isDragging = false;
+      renderer.domElement.style.cursor = 'grab';
+    };
+
+    const onPointerLeave = () => {
+      isPointerInside = false;
+      isDragging = false;
+      targetYaw = 0;
+      targetPitch = 0;
+      renderer.domElement.style.cursor = 'grab';
+    };
+
+    renderer.domElement.style.cursor = 'grab';
+    renderer.domElement.addEventListener('pointerenter', onPointerEnter);
+    renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('pointerleave', onPointerLeave);
+
+    const onResize = () => {
+      if (!container) return;
+      const w = container.clientWidth;
+      const h = Math.max(container.clientHeight, 1);
+      renderer.setSize(w, h);
+      updateCamera(w, h);
+    };
+    window.addEventListener('resize', onResize);
+
+    const clock = new THREE.Clock();
+    let frameId = 0;
+
+    const animate = () => {
+      frameId = window.requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      const idleYaw = isPointerInside ? 0 : Math.sin(elapsed * 0.85) * 0.14;
+      const desiredYaw = isPointerInside ? targetYaw : idleYaw;
+      const desiredPitch = isPointerInside ? targetPitch : Math.cos(elapsed * 0.65) * 0.015;
+
+      currentYaw += (desiredYaw - currentYaw) * Math.min(1, delta * 4.5);
+      currentPitch += (desiredPitch - currentPitch) * Math.min(1, delta * 4.5);
+
+      root.rotation.y = currentYaw;
+      root.rotation.x = currentPitch;
+      root.position.y = Math.sin(elapsed * 1.1) * 0.016;
+
+      renderer.render(scene, camera);
+    };
+
+    animate();
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointerup', onPointerUp);
+      renderer.domElement.removeEventListener('pointerenter', onPointerEnter);
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
+      scene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (obj.material.map) obj.material.map.dispose();
+          obj.material.dispose();
+        }
+      });
+      renderer.dispose();
+      container.innerHTML = '';
+    };
+  }, []);
+
+  return (
+    <div
+      ref={mountRef}
+      className="about-hero__canvas"
+      role="img"
+      aria-label="Interactive 3D Elyra woman model in a pleated ivory silk couture dress"
+    />
+  );
+}
+
 export function About() {
   useDocumentTitle('About');
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -88,18 +331,14 @@ export function About() {
         </div>
       </div>
 
-      {/* Band 1: ELYRA Ghost Wordmark + Walking Couture Silhouette */}
+      {/* Band 1: Highlighted 3D ELYRA Backdrop + Interactive 3D Couture Model */}
       <section className="about-hero" aria-label="Elyra Brand Story Hero">
+        <div className="about-hero__glow" aria-hidden="true" />
         <div className="about-hero__wordmark" aria-hidden="true">
           ELYRA
         </div>
         <div className="about-hero__figure">
-          <img
-            src={aboutHeroModel}
-            alt="Elyra woman walking in a pleated ivory silk couture dress"
-            className="about-hero__img"
-          />
-          <div className="about-hero__fade" aria-hidden="true" />
+          <AboutHero3D />
         </div>
       </section>
 
