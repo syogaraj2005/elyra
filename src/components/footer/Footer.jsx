@@ -19,7 +19,6 @@ const SECTION_IDS = {
   '/products': 'products-section',
   '/trending': 'trending-section',
   '/testimonials': 'testimonials-section',
-  '/contact': 'contact-section',
 };
 
 const FOOTER_RACK_DRESSES = [

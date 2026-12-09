@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { DRESSES } from '../../utils/dresses';
 import { About } from '../About/About';
-import { Contact } from '../Contact/Contact';
 import { Products } from '../Products/Products';
 import { Testimonials } from '../Testimonials/Testimonials';
 import { TrendingProducts } from '../TrendingProducts/TrendingProducts';
@@ -549,7 +548,6 @@ export function Home() {
       <Products embedded />
       <TrendingProducts embedded />
       <Testimonials embedded />
-      <Contact embedded />
     </div>
   );
 }
