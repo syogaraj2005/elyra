@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ExternalLink, MapPin, Minus, Plus, Send } from 'lucide-react';
 import * as THREE from 'three';
 import contactHeroWoman from '../../assets/images/contact-hero-woman.png';
+import contactLaceWoman from '../../assets/images/contact-lace-woman.png';
 import { Button } from '../../components/buttons/Button';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { studioApi } from '../../services/api';
@@ -363,10 +364,20 @@ export function Contact() {
           {/* Left & Middle Content Columns */}
           <div className="contact-left-column">
             <div className="contact-info-columns">
-              <p className="contact-intro-copy">
-                For any inquiries, collaborations, or just to say hello, we&rsquo;d love to hear from
-                you. Reach out, and let&rsquo;s connect.
-              </p>
+              <div className="contact-intro-column">
+                <p className="contact-intro-copy">
+                  For any inquiries, collaborations, or just to say hello, we&rsquo;d love to hear from
+                  you. Reach out, and let&rsquo;s connect.
+                </p>
+
+                <div className="contact-intro-visual">
+                  <img
+                    src={contactLaceWoman}
+                    alt="Elyra black floral lace midi dress showcase"
+                    className="contact-intro-img"
+                  />
+                </div>
+              </div>
 
               <div className="contact-directory">
                 <div className="contact-dir-block">
