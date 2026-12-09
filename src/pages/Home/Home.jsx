@@ -89,7 +89,7 @@ export function Home() {
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
 
-  const [mobileIndex, setMobileIndex] = useState(0);
+  const [mobileIndex, setMobileIndex] = useState(3);
   const mobileIndexRef = useRef(0);
   mobileIndexRef.current = mobileIndex;
 
@@ -426,7 +426,8 @@ export function Home() {
         const smoothP = p * p * (3 - 2 * p);
 
         d.root.position.z = ROD_Z + smoothP * 0.12;
-        const s = 1 + smoothP * (mobile ? 0.04 : 0.07);
+        const mobileDressScale = mobile && d.index === 3 ? 0.88 : 1;
+        const s = mobileDressScale * (1 + smoothP * (mobile ? 0.04 : 0.07));
         d.root.scale.set(s, s, s);
         d.frontMesh.renderOrder = activeIndex === d.index ? 10 : 0;
 
