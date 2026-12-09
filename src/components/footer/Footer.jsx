@@ -15,7 +15,6 @@ const BOTTOM_LEGAL = [
 
 const SECTION_IDS = {
   '/': 'home-section',
-  '/about': 'about-section',
   '/products': 'products-section',
   '/trending': 'trending-section',
   '/testimonials': 'testimonials-section',

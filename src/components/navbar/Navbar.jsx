@@ -9,7 +9,6 @@ import './Navbar.css';
 
 const SECTION_ENTRIES = [
   { path: '/', id: 'home-section' },
-  { path: '/about', id: 'about-section' },
   { path: '/products', id: 'products-section' },
   { path: '/trending', id: 'trending-section' },
   { path: '/testimonials', id: 'testimonials-section' },
