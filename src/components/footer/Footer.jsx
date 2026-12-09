@@ -15,9 +15,7 @@ const BOTTOM_LEGAL = [
 
 const SECTION_IDS = {
   '/': 'home-section',
-  '/products': 'products-section',
   '/trending': 'trending-section',
-  '/testimonials': 'testimonials-section',
 };
 
 const FOOTER_RACK_DRESSES = [

@@ -459,6 +459,8 @@ const ROUND_LINE_ORDERS = [
   [5, 3, 2, 0, 1, 4],
 ];
 
+export const PRODUCT_LINES = BY_LINE;
+
 export const ALL_PRODUCTS = ROUND_LINE_ORDERS.flatMap((order, roundIdx) =>
   order.map((lineIdx) => {
     const lineKey = LINE_KEYS[lineIdx];

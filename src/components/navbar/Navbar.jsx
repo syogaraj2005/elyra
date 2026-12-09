@@ -13,6 +13,8 @@ const SECTION_ENTRIES = [
   { path: '/trending', id: 'trending-section' },
 ];
 
+const SCROLL_ON_CLICK_PATHS = new Set(['/', '/trending']);
+
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -107,7 +109,9 @@ export function Navbar() {
   const handleNavClick = (event, path) => {
     closeMenu();
     closeSearch();
-    const matched = SECTION_ENTRIES.find((entry) => entry.path === path);
+    const matched = SCROLL_ON_CLICK_PATHS.has(path)
+      ? SECTION_ENTRIES.find((entry) => entry.path === path)
+      : null;
     if (pathname === '/' && matched) {
       const targetEl = document.getElementById(matched.id);
       if (targetEl) {
