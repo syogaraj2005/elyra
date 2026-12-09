@@ -220,13 +220,14 @@ function FooterRack3D() {
     };
     window.addEventListener('resize', onResize);
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
     let frameId = 0;
 
-    const animate = () => {
+    const animate = (timestamp) => {
       frameId = window.requestAnimationFrame(animate);
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
+      timer.update(timestamp);
+      const delta = Math.min(timer.getDelta(), 0.05);
+      const elapsed = timer.getElapsed();
 
       entries.forEach((entry) => {
         const isHovered = hoveredIndex === entry.index;

@@ -120,7 +120,7 @@ function AboutHero3D() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
     container.appendChild(renderer.domElement);
@@ -242,13 +242,14 @@ function AboutHero3D() {
     };
     window.addEventListener('resize', onResize);
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
     let frameId = 0;
 
-    const animate = () => {
+    const animate = (timestamp) => {
       frameId = window.requestAnimationFrame(animate);
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
+      timer.update(timestamp);
+      const delta = Math.min(timer.getDelta(), 0.05);
+      const elapsed = timer.getElapsed();
 
       const idleYaw = isPointerInside ? 0 : Math.sin(elapsed * 0.85) * 0.14;
       const desiredYaw = isPointerInside ? targetYaw : idleYaw;
