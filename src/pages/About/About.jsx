@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Compass, Feather, ShieldCheck } from 'lucide-react';
 import * as THREE from 'three';
-import aboutHeroModel from '../../assets/images/about-hero-model.png';
-import aboutStudioChair from '../../assets/images/about-studio-chair.jpg';
-import aboutTextiles from '../../assets/images/about-textiles.jpg';
-import anarkaliImg from '../../assets/images/anarkali-3d.png';
-import charcoalMaxiImg from '../../assets/images/charcoal-maxi-3d.png';
-import lehengaImg from '../../assets/images/lehenga-3d.png';
-import navyPeplumImg from '../../assets/images/navy-peplum-3d.png';
-import purpleGownImg from '../../assets/images/purple-gown-3d.png';
-import silverSuitImg from '../../assets/images/silver-suit-3d.png';
+import aboutHeroModel from '../../assets/images/about-hero-model.webp';
+import aboutStudioChair from '../../assets/images/about-studio-chair.webp';
+import aboutTextiles from '../../assets/images/about-textiles.webp';
+import anarkaliImg from '../../assets/images/anarkali-3d.webp';
+import charcoalMaxiImg from '../../assets/images/charcoal-maxi-3d.webp';
+import lehengaImg from '../../assets/images/lehenga-3d.webp';
+import navyPeplumImg from '../../assets/images/navy-peplum-3d.webp';
+import purpleGownImg from '../../assets/images/purple-gown-3d.webp';
+import silverSuitImg from '../../assets/images/silver-suit-3d.webp';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { isValidEmail } from '../../utils/helpers';
 import './About.css';
@@ -112,14 +112,16 @@ function AboutHero3D() {
       camera.updateProjectionMatrix();
     };
 
+    const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+    const mobileRender = isMobile();
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !mobileRender,
       alpha: true,
-      powerPreference: 'high-performance',
+      powerPreference: mobileRender ? 'low-power' : 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileRender ? 1.25 : 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !mobileRender;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
@@ -131,7 +133,7 @@ function AboutHero3D() {
 
     const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.48);
     keyLight.position.set(-2.4, 5.6, 4.6);
-    keyLight.castShadow = true;
+    keyLight.castShadow = !mobileRender;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 16;
@@ -237,6 +239,10 @@ function AboutHero3D() {
       if (!container) return;
       const w = container.clientWidth;
       const h = Math.max(container.clientHeight, 1);
+      const mobile = isMobile();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2));
+      renderer.shadowMap.enabled = !mobile;
+      keyLight.castShadow = !mobile;
       renderer.setSize(w, h);
       updateCamera(w, h);
     };
@@ -244,9 +250,17 @@ function AboutHero3D() {
 
     const timer = new THREE.Timer();
     let frameId = 0;
+    let lastFrameTime = 0;
+    let isInViewport = false;
 
     const animate = (timestamp) => {
+      if (!isInViewport) {
+        frameId = 0;
+        return;
+      }
       frameId = window.requestAnimationFrame(animate);
+      if (isMobile() && timestamp - lastFrameTime < 1000 / 30) return;
+      lastFrameTime = timestamp;
       timer.update(timestamp);
       const delta = Math.min(timer.getDelta(), 0.05);
       const elapsed = timer.getElapsed();
@@ -265,10 +279,20 @@ function AboutHero3D() {
       renderer.render(scene, camera);
     };
 
-    animate();
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      isInViewport = entry.isIntersecting;
+      if (isInViewport && !frameId) {
+        frameId = window.requestAnimationFrame(animate);
+      } else if (!isInViewport && frameId) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    }, { rootMargin: '100px 0px' });
+    visibilityObserver.observe(container);
 
     return () => {
       window.cancelAnimationFrame(frameId);
+      visibilityObserver.disconnect();
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('pointerenter', onPointerEnter);
@@ -351,6 +375,8 @@ export function About() {
               src={aboutStudioChair}
               alt="Woman seated in a sunlit limewash studio wearing a sand linen tailored suit"
               className="about-split-img"
+              loading="lazy"
+              decoding="async"
             />
           </div>
 
@@ -365,10 +391,20 @@ export function About() {
 
             <div className="about-split-thumbs">
               <div className="about-mini-thumb">
-                <img src={aboutTextiles} alt="Organic natural yarn cones and handwoven fabrics" />
+                <img
+                  src={aboutTextiles}
+                  alt="Organic natural yarn cones and handwoven fabrics"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div className="about-mini-thumb about-mini-thumb--portrait">
-                <img src={charcoalMaxiImg} alt="Tailored charcoal linen wrap dress silhouette" />
+                <img
+                  src={charcoalMaxiImg}
+                  alt="Tailored charcoal linen wrap dress silhouette"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
             </div>
 
@@ -425,9 +461,9 @@ export function About() {
         <div className="about-origin-split">
           <div className="about-origin-panel about-origin-panel--garments">
             <div className="about-origin-garments" aria-hidden="true">
-              <img src={silverSuitImg} alt="" />
-              <img src={charcoalMaxiImg} alt="" />
-              <img src={navyPeplumImg} alt="" />
+              <img src={silverSuitImg} alt="" loading="lazy" decoding="async" />
+              <img src={charcoalMaxiImg} alt="" loading="lazy" decoding="async" />
+              <img src={navyPeplumImg} alt="" loading="lazy" decoding="async" />
             </div>
             <p className="about-origin-caption">
               It started with one quiet belief: garments should elevate presence, calm the mind,
@@ -440,6 +476,8 @@ export function About() {
               src={aboutTextiles}
               alt="Unbleached natural silk and organic cotton yarn spools"
               className="about-origin-bg"
+              loading="lazy"
+              decoding="async"
             />
             <p className="about-origin-caption">
               With decades of handloom partnership, every capsule celebrates mindful yarn selection,
@@ -458,7 +496,12 @@ export function About() {
         <div className="container about-craft-container">
           <div className="about-craft-grid">
             <div className="about-craft-card about-craft-card--tall">
-              <img src={aboutTextiles} alt="Woven linen and silk fabric layers" />
+              <img
+                src={aboutTextiles}
+                alt="Woven linen and silk fabric layers"
+                loading="lazy"
+                decoding="async"
+              />
               <div className="about-craft-label">
                 <span>Fine Tailoring</span>
                 <p>Precision hand-basted seams and draped pleats balanced for weightless posture.</p>
@@ -466,7 +509,12 @@ export function About() {
             </div>
 
             <div className="about-craft-card about-craft-card--wide">
-              <img src={aboutStudioChair} alt="Natural studio linen silhouette in daylight" />
+              <img
+                src={aboutStudioChair}
+                alt="Natural studio linen silhouette in daylight"
+                loading="lazy"
+                decoding="async"
+              />
               <div className="about-craft-label">
                 <span>Pure Materiality</span>
                 <p>Breathable silk, yarn-dyed linen, and biodegradable textiles crafted gently.</p>
@@ -524,7 +572,7 @@ export function About() {
       <section className="about-newsletter-band" aria-label="Newsletter & Lookbook">
         <div className="container about-newsletter-top">
           <div className="about-news-side about-news-side--left" aria-hidden="true">
-            <img src={silverSuitImg} alt="" />
+            <img src={silverSuitImg} alt="" loading="lazy" decoding="async" />
           </div>
 
           <div className="about-news-center">
@@ -560,14 +608,14 @@ export function About() {
           </div>
 
           <div className="about-news-side about-news-side--right" aria-hidden="true">
-            <img src={navyPeplumImg} alt="" />
+            <img src={navyPeplumImg} alt="" loading="lazy" decoding="async" />
           </div>
         </div>
 
         <div className="about-lookbook-strip" aria-label="Elyra Silhouette Highlights">
           {LOOKBOOK_GALLERY.map((item) => (
             <Link key={item.label} to="/products" className="about-lookbook-tile">
-              <img src={item.src} alt={item.label} />
+              <img src={item.src} alt={item.label} loading="lazy" decoding="async" />
               <span>{item.label}</span>
             </Link>
           ))}

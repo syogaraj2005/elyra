@@ -76,6 +76,7 @@ export function TrendingProducts({ embedded = false }) {
                     alt={`${product.name} in ${product.colorName}`}
                     className="trending-card__img"
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
 

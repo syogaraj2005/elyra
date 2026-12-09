@@ -568,6 +568,13 @@
   color: var(--color-ink-subtle);
 }
 
+@media (max-width: 768px) {
+  .forest-card__img,
+  .product-card__img {
+    filter: none;
+  }
+}
+
 .product-card__title {
   font-size: 0.84rem;
   font-weight: 500;

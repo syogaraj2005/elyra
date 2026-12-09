@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import anarkaliImg from '../../assets/images/anarkali-3d.png';
-import charcoalMaxiImg from '../../assets/images/charcoal-maxi-3d.png';
-import lehengaImg from '../../assets/images/lehenga-3d.png';
-import navyPeplumImg from '../../assets/images/navy-peplum-3d.png';
-import purpleGownImg from '../../assets/images/purple-gown-3d.png';
-import silverSuitImg from '../../assets/images/silver-suit-3d.png';
+import anarkaliImg from '../../assets/images/anarkali-3d.webp';
+import charcoalMaxiImg from '../../assets/images/charcoal-maxi-3d.webp';
+import lehengaImg from '../../assets/images/lehenga-3d.webp';
+import navyPeplumImg from '../../assets/images/navy-peplum-3d.webp';
+import purpleGownImg from '../../assets/images/purple-gown-3d.webp';
+import silverSuitImg from '../../assets/images/silver-suit-3d.webp';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import './Testimonials.css';
 
@@ -68,8 +68,11 @@ const TESTIMONIALS = [
 
 export function Testimonials({ embedded = false }) {
   useDocumentTitle(embedded ? 'Home' : 'Testimonials');
+  const sectionRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isDocumentVisible, setIsDocumentVisible] = useState(() => !document.hidden);
 
   const total = TESTIMONIALS.length;
   const activeReview = TESTIMONIALS[activeIndex];
@@ -83,15 +86,36 @@ export function Testimonials({ embedded = false }) {
   };
 
   useEffect(() => {
-    if (isPaused) return undefined;
+    const section = sectionRef.current;
+    if (!section || !('IntersectionObserver' in window)) {
+      setIsVisible(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsVisible(entry.isIntersecting);
+    }, { threshold: 0.1 });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const updateVisibility = () => setIsDocumentVisible(!document.hidden);
+    document.addEventListener('visibilitychange', updateVisibility);
+    return () => document.removeEventListener('visibilitychange', updateVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (isPaused || !isVisible || !isDocumentVisible) return undefined;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [isPaused, total]);
+  }, [isPaused, isVisible, isDocumentVisible, total]);
 
   return (
     <section
+      ref={sectionRef}
       id="testimonials-section"
       className="testimonials-page"
       aria-label="Customer Feedback"
@@ -113,6 +137,8 @@ export function Testimonials({ embedded = false }) {
               src={activeReview.image}
               alt={activeReview.imageAlt}
               className="testimonials-media__img"
+              loading="lazy"
+              decoding="async"
             />
           </div>
 

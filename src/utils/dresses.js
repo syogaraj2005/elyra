@@ -1,15 +1,15 @@
-import lehengaFront from '../assets/images/lehenga-3d.png';
-import lehengaSide from '../assets/images/lehenga-side-3d.png';
-import anarkaliFront from '../assets/images/anarkali-3d.png';
-import anarkaliSide from '../assets/images/anarkali-side-3d.png';
-import navyPeplumFront from '../assets/images/navy-peplum-3d.png';
-import navyPeplumSide from '../assets/images/navy-peplum-side-3d.png';
-import purpleGownFront from '../assets/images/purple-gown-3d.png';
-import purpleGownSide from '../assets/images/purple-gown-side-3d.png';
-import silverSuitFront from '../assets/images/silver-suit-3d.png';
-import silverSuitSide from '../assets/images/silver-suit-side-3d.png';
-import charcoalMaxiFront from '../assets/images/charcoal-maxi-3d.png';
-import charcoalMaxiSide from '../assets/images/charcoal-maxi-side-3d.png';
+import lehengaFront from '../assets/images/lehenga-3d.webp';
+import lehengaSide from '../assets/images/lehenga-side-3d.webp';
+import anarkaliFront from '../assets/images/anarkali-3d.webp';
+import anarkaliSide from '../assets/images/anarkali-side-3d.webp';
+import navyPeplumFront from '../assets/images/navy-peplum-3d.webp';
+import navyPeplumSide from '../assets/images/navy-peplum-side-3d.webp';
+import purpleGownFront from '../assets/images/purple-gown-3d.webp';
+import purpleGownSide from '../assets/images/purple-gown-side-3d.webp';
+import silverSuitFront from '../assets/images/silver-suit-3d.webp';
+import silverSuitSide from '../assets/images/silver-suit-side-3d.webp';
+import charcoalMaxiFront from '../assets/images/charcoal-maxi-3d.webp';
+import charcoalMaxiSide from '../assets/images/charcoal-maxi-side-3d.webp';
 
 export const DRESSES = [
   {

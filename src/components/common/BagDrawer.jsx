@@ -103,7 +103,12 @@ export function BagDrawer() {
             <ul className="bag-items">
               {items.map((item) => (
                 <li key={`${item.id}-${item.size}`} className="bag-item">
-                  <img src={item.image} alt={item.name} className="bag-item__img" />
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="bag-item__img"
+                    decoding="async"
+                  />
                   <div className="bag-item__info">
                     <span className="bag-item__name">{item.name}</span>
                     <span className="bag-item__meta">

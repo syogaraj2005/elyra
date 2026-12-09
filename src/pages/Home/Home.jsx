@@ -85,6 +85,7 @@ function buildSingleSteelBar3D() {
 export function Home() {
   useDocumentTitle('Home');
   const mountRef = useRef(null);
+  const requestSceneRenderRef = useRef(null);
   const navigate = useNavigate();
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
@@ -101,11 +102,13 @@ export function Home() {
     const container = mountRef.current;
     if (!container) return undefined;
 
+    let requestSceneRender = () => {};
     container.innerHTML = '';
 
     const scene = new THREE.Scene();
 
     const isMobileWidth = () => container.clientWidth <= MOBILE_BREAKPOINT;
+    let mobileViewport = isMobileWidth();
 
     const camera = new THREE.PerspectiveCamera(
       34,
@@ -144,20 +147,22 @@ export function Home() {
     };
 
     const initialSetup = getCamSetup(container.clientWidth, container.clientHeight);
+    let cameraSetup = initialSetup;
     camera.fov = initialSetup.fov;
     camera.position.set(initialSetup.x, initialSetup.y, initialSetup.z);
     lookTarget.set(initialSetup.lookX, initialSetup.lookY, 0.16);
     camera.updateProjectionMatrix();
     camera.lookAt(lookTarget);
 
+    const mobileRender = mobileViewport;
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !mobileRender,
       alpha: true,
-      powerPreference: 'high-performance',
+      powerPreference: mobileRender ? 'low-power' : 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileRender ? 1.25 : 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !mobileRender;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
@@ -168,7 +173,7 @@ export function Home() {
 
     const keyLight = new THREE.DirectionalLight(0xfff8ef, 1.65);
     keyLight.position.set(-3.2, 6.2, 5.5);
-    keyLight.castShadow = true;
+    keyLight.castShadow = !mobileRender;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 18;
@@ -202,8 +207,8 @@ export function Home() {
     const loader = new THREE.TextureLoader();
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-    const loadClothTex = (url) => {
-      const tex = loader.load(url);
+    const loadClothTex = (url, onLoad) => {
+      const tex = loader.load(url, onLoad);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = Math.min(maxAniso, 8);
       return tex;
@@ -211,6 +216,22 @@ export function Home() {
 
     const dressEntries = [];
     const hitTargets = [];
+    const requestDressTextures = (entry) => {
+      if (entry.texturesRequested) return;
+      entry.texturesRequested = true;
+      let loadedTextures = 0;
+      const onLoad = () => {
+        loadedTextures += 1;
+        if (loadedTextures === 2) {
+          entry.texturesLoaded = true;
+          requestSceneRender();
+        }
+      };
+      entry.sideMat.map = loadClothTex(entry.item.side.src, onLoad);
+      entry.frontMat.map = loadClothTex(entry.item.front.src, onLoad);
+      entry.sideMat.needsUpdate = true;
+      entry.frontMat.needsUpdate = true;
+    };
 
     DRESSES.forEach((item, index) => {
       const root = new THREE.Group();
@@ -219,7 +240,6 @@ export function Home() {
       const sideWidth = DRESS_HEIGHT * (item.side.w / item.side.h);
       const sideGeo = createSculptedClothGeometry(sideWidth, DRESS_HEIGHT, 1.05);
       const sideMat = new THREE.MeshStandardMaterial({
-        map: loadClothTex(item.side.src),
         transparent: true,
         opacity: 1,
         alphaTest: 0.01,
@@ -236,7 +256,6 @@ export function Home() {
       const frontWidth = DRESS_HEIGHT * (item.front.w / item.front.h);
       const frontGeo = createSculptedClothGeometry(frontWidth, DRESS_HEIGHT, 1.15);
       const frontMat = new THREE.MeshStandardMaterial({
-        map: loadClothTex(item.front.src),
         transparent: true,
         opacity: 0,
         alphaTest: 0.01,
@@ -263,6 +282,7 @@ export function Home() {
 
       dressEntries.push({
         index,
+        item,
         slug: item.slug,
         root,
         sideMesh,
@@ -271,8 +291,16 @@ export function Home() {
         frontMat,
         restY: item.side.restY,
         progress: 0,
+        texturesRequested: false,
+        texturesLoaded: false,
       });
     });
+
+    if (mobileRender) {
+      requestDressTextures(dressEntries[mobileIndexRef.current]);
+    } else {
+      dressEntries.forEach(requestDressTextures);
+    }
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2(-99, -99);
@@ -297,14 +325,20 @@ export function Home() {
       updatePointer(e.clientX, e.clientY);
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(hitTargets, false);
-      hoveredIndex = hits.length > 0 ? hits[0].object.userData.dressIndex : -1;
+      const nextHoveredIndex = hits.length > 0 ? hits[0].object.userData.dressIndex : -1;
+      if (nextHoveredIndex !== hoveredIndex) {
+        hoveredIndex = nextHoveredIndex;
+        requestSceneRender();
+      }
       renderer.domElement.style.cursor = hoveredIndex !== -1 ? 'pointer' : 'default';
     };
 
     const onPointerLeave = () => {
       pointerInCanvas = false;
+      const hadHoveredDress = hoveredIndex !== -1;
       hoveredIndex = -1;
       renderer.domElement.style.cursor = 'default';
+      if (hadHoveredDress) requestSceneRender();
     };
 
     const onClick = (e) => {
@@ -340,12 +374,14 @@ export function Home() {
 
       if (isHorizontalSwipe) {
         dragOffsetWorld = THREE.MathUtils.clamp(-dx / 170, -0.9, 0.9);
+        requestSceneRender();
       }
     };
 
     const onTouchEnd = (e) => {
       if (!isMobileWidth() || !isHorizontalSwipe) {
         dragOffsetWorld = 0;
+        requestSceneRender();
         return;
       }
       const endX = e.changedTouches[0]?.clientX ?? touchStartX;
@@ -358,6 +394,7 @@ export function Home() {
       }
 
       dragOffsetWorld = 0;
+      requestSceneRender();
       window.setTimeout(() => {
         isHorizontalSwipe = false;
       }, 60);
@@ -375,12 +412,18 @@ export function Home() {
       const w = container.clientWidth;
       const h = Math.max(container.clientHeight, 1);
       const setup = getCamSetup(w, h);
+      cameraSetup = setup;
+      mobileViewport = w <= MOBILE_BREAKPOINT;
       camera.fov = setup.fov;
       camera.aspect = w / h;
       camera.position.set(setup.x, setup.y, setup.z);
       lookTarget.set(setup.lookX, setup.lookY, 0.16);
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileViewport ? 1.25 : 2));
+      renderer.shadowMap.enabled = !mobileViewport;
+      keyLight.castShadow = !mobileViewport;
       renderer.setSize(w, h);
+      requestSceneRender();
     };
 
     const resizeObserver = new ResizeObserver(handleResize);
@@ -388,16 +431,27 @@ export function Home() {
 
     let animId = 0;
     let lastTime = performance.now();
+    let lastFrameTime = 0;
+    let isInViewport = false;
 
     const tick = (now) => {
-      animId = requestAnimationFrame(tick);
+      if (!isInViewport) {
+        animId = 0;
+        return;
+      }
+      const mobile = mobileViewport;
+      if (mobile && now - lastFrameTime < 1000 / 30) {
+        animId = requestAnimationFrame(tick);
+        return;
+      }
+      lastFrameTime = now;
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      const mobile = isMobileWidth();
-      const setup = getCamSetup(container.clientWidth, container.clientHeight);
-      const targetCamX = setup.x + (mobile ? dragOffsetWorld : 0);
-      const targetLookX = setup.lookX + (mobile ? dragOffsetWorld : 0);
+      const setup = cameraSetup;
+      const activeX = mobile ? DRESSES[mobileIndexRef.current].x : setup.x;
+      const targetCamX = activeX + (mobile ? dragOffsetWorld : 0);
+      const targetLookX = (mobile ? activeX : setup.lookX) + (mobile ? dragOffsetWorld : 0);
 
       camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, dt * 7);
       camera.position.y = THREE.MathUtils.lerp(camera.position.y, setup.y, dt * 7);
@@ -405,6 +459,12 @@ export function Home() {
       lookTarget.x = THREE.MathUtils.lerp(lookTarget.x, targetLookX, dt * 7);
       lookTarget.y = THREE.MathUtils.lerp(lookTarget.y, setup.lookY, dt * 7);
       camera.lookAt(lookTarget);
+      let needsAnimation =
+        Math.abs(camera.position.x - targetCamX) > 0.001 ||
+        Math.abs(camera.position.y - setup.y) > 0.001 ||
+        Math.abs(camera.position.z - setup.z) > 0.001 ||
+        Math.abs(lookTarget.x - targetLookX) > 0.001 ||
+        Math.abs(lookTarget.y - setup.lookY) > 0.001;
 
       const activeIndex = mobile
         ? mobileIndexRef.current
@@ -413,6 +473,10 @@ export function Home() {
           : -1;
 
       for (const d of dressEntries) {
+        if (mobile && d.index !== activeIndex && d.progress <= 0) continue;
+        if (mobile && activeIndex === d.index && !d.texturesRequested) {
+          requestDressTextures(d);
+        }
         const target = activeIndex === d.index ? 1 : 0;
 
         const step = 1.15 * dt;
@@ -421,6 +485,7 @@ export function Home() {
         } else if (d.progress > target) {
           d.progress = Math.max(target, d.progress - step);
         }
+        if (Math.abs(d.progress - target) > 0.001) needsAnimation = true;
 
         const p = d.progress;
         const smoothP = p * p * (3 - 2 * p);
@@ -439,11 +504,11 @@ export function Home() {
 
         d.sideMat.opacity = sideOpacity;
         d.sideMat.depthWrite = sideOpacity > 0.85;
-        d.sideMesh.visible = sideOpacity > 0.01;
+        d.sideMesh.visible = d.texturesLoaded && sideOpacity > 0.01;
 
         d.frontMat.opacity = frontOpacity;
         d.frontMat.depthWrite = frontOpacity > 0.85;
-        d.frontMesh.visible = frontOpacity > 0.01;
+        d.frontMesh.visible = d.texturesLoaded && frontOpacity > 0.01;
 
         const dim = activeIndex !== -1 && activeIndex !== d.index ? 0.86 : 1;
         d.sideMat.color.setScalar(dim);
@@ -451,12 +516,32 @@ export function Home() {
       }
 
       renderer.render(scene, camera);
+      animId = needsAnimation ? requestAnimationFrame(tick) : 0;
     };
 
-    animId = requestAnimationFrame(tick);
+    requestSceneRender = () => {
+      if (!isInViewport || animId) return;
+      lastTime = performance.now();
+      lastFrameTime = 0;
+      animId = requestAnimationFrame(tick);
+    };
+    requestSceneRenderRef.current = requestSceneRender;
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      isInViewport = entry.isIntersecting;
+      if (isInViewport && !animId) {
+        requestSceneRender();
+      } else if (!isInViewport && animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    }, { rootMargin: '100px 0px' });
+    visibilityObserver.observe(container);
 
     return () => {
+      requestSceneRenderRef.current = null;
       cancelAnimationFrame(animId);
+      visibilityObserver.disconnect();
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
@@ -482,6 +567,10 @@ export function Home() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    requestSceneRenderRef.current?.();
+  }, [mobileIndex]);
 
   const currentMobileDress = DRESSES[mobileIndex];
 

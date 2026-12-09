@@ -1,38 +1,38 @@
-import lehengaTeal from '../assets/images/lehenga-3d.png';
-import lehengaRuby from '../assets/images/collections/lehenga-ruby.png';
-import lehengaEmerald from '../assets/images/collections/lehenga-emerald.png';
-import lehengaWine from '../assets/images/collections/lehenga-wine.png';
-import lehengaSapphire from '../assets/images/collections/lehenga-sapphire.png';
+import lehengaTeal from '../assets/images/lehenga-3d.webp';
+import lehengaRuby from '../assets/images/collections/lehenga-ruby.webp';
+import lehengaEmerald from '../assets/images/collections/lehenga-emerald.webp';
+import lehengaWine from '../assets/images/collections/lehenga-wine.webp';
+import lehengaSapphire from '../assets/images/collections/lehenga-sapphire.webp';
 
-import anarkaliPetrol from '../assets/images/anarkali-3d.png';
-import anarkaliMaroon from '../assets/images/collections/anarkali-maroon.png';
-import anarkaliEmerald from '../assets/images/collections/anarkali-emerald.png';
-import anarkaliPlum from '../assets/images/collections/anarkali-plum.png';
-import anarkaliIndigo from '../assets/images/collections/anarkali-indigo.png';
+import anarkaliPetrol from '../assets/images/anarkali-3d.webp';
+import anarkaliMaroon from '../assets/images/collections/anarkali-maroon.webp';
+import anarkaliEmerald from '../assets/images/collections/anarkali-emerald.webp';
+import anarkaliPlum from '../assets/images/collections/anarkali-plum.webp';
+import anarkaliIndigo from '../assets/images/collections/anarkali-indigo.webp';
 
-import peplumNavy from '../assets/images/navy-peplum-3d.png';
-import peplumBurgundy from '../assets/images/collections/peplum-burgundy.png';
-import peplumJade from '../assets/images/collections/peplum-jade.png';
-import peplumViolet from '../assets/images/collections/peplum-violet.png';
-import peplumTeal from '../assets/images/collections/peplum-teal.png';
+import peplumNavy from '../assets/images/navy-peplum-3d.webp';
+import peplumBurgundy from '../assets/images/collections/peplum-burgundy.webp';
+import peplumJade from '../assets/images/collections/peplum-jade.webp';
+import peplumViolet from '../assets/images/collections/peplum-violet.webp';
+import peplumTeal from '../assets/images/collections/peplum-teal.webp';
 
-import gownPurple from '../assets/images/purple-gown-3d.png';
-import gownRose from '../assets/images/collections/gown-rose.png';
-import gownEmerald from '../assets/images/collections/gown-emerald.png';
-import gownCobalt from '../assets/images/collections/gown-cobalt.png';
-import gownCrimson from '../assets/images/collections/gown-crimson.png';
+import gownPurple from '../assets/images/purple-gown-3d.webp';
+import gownRose from '../assets/images/collections/gown-rose.webp';
+import gownEmerald from '../assets/images/collections/gown-emerald.webp';
+import gownCobalt from '../assets/images/collections/gown-cobalt.webp';
+import gownCrimson from '../assets/images/collections/gown-crimson.webp';
 
-import suitSilverNavy from '../assets/images/silver-suit-3d.png';
-import suitChampagneMaroon from '../assets/images/collections/suit-champagne-maroon.png';
-import suitBlushPlum from '../assets/images/collections/suit-blush-plum.png';
-import suitSageEmerald from '../assets/images/collections/suit-sage-emerald.png';
-import suitIceTeal from '../assets/images/collections/suit-ice-teal.png';
+import suitSilverNavy from '../assets/images/silver-suit-3d.webp';
+import suitChampagneMaroon from '../assets/images/collections/suit-champagne-maroon.webp';
+import suitBlushPlum from '../assets/images/collections/suit-blush-plum.webp';
+import suitSageEmerald from '../assets/images/collections/suit-sage-emerald.webp';
+import suitIceTeal from '../assets/images/collections/suit-ice-teal.webp';
 
-import maxiCharcoal from '../assets/images/charcoal-maxi-3d.png';
-import maxiSand from '../assets/images/collections/maxi-sand.png';
-import maxiOlive from '../assets/images/collections/maxi-olive.png';
-import maxiSlate from '../assets/images/collections/maxi-slate.png';
-import maxiTerracotta from '../assets/images/collections/maxi-terracotta.png';
+import maxiCharcoal from '../assets/images/charcoal-maxi-3d.webp';
+import maxiSand from '../assets/images/collections/maxi-sand.webp';
+import maxiOlive from '../assets/images/collections/maxi-olive.webp';
+import maxiSlate from '../assets/images/collections/maxi-slate.webp';
+import maxiTerracotta from '../assets/images/collections/maxi-terracotta.webp';
 
 export const COLLECTION_CATEGORIES = [
   { id: 'all', label: 'All Mixed (30)' },

@@ -54,6 +54,9 @@ export function DressDetail() {
                 src={activeImage}
                 alt={`${dress.name} — ${viewMode} view`}
                 className="dress-gallery__img"
+                width={viewMode === 'front' ? dress.front.w : dress.side.w}
+                height={viewMode === 'front' ? dress.front.h : dress.side.h}
+                decoding="async"
               />
             </div>
 
@@ -209,7 +212,7 @@ export function DressDetail() {
                 onClick={() => setViewMode('front')}
                 className={`dress-mini-card ${item.slug === dress.slug ? 'dress-mini-card--active' : ''}`}
               >
-                <img src={item.front.src} alt={item.name} />
+                <img src={item.front.src} alt={item.name} loading="lazy" decoding="async" />
                 <div className="dress-mini-card__body">
                   <span className="dress-mini-card__name">{item.name}</span>
                   <span className="dress-mini-card__price">{formatPrice(item.price)}</span>

@@ -66,29 +66,36 @@ export function Navbar() {
       return undefined;
     }
 
-    const updateActiveFromScroll = () => {
-      const markerY = window.innerHeight * 0.36;
-      let currentPath = '/';
+    let observer;
+    const observeSections = () => {
+      observer?.disconnect();
+      const markerY = Math.round(window.innerHeight * 0.36);
+      const markerHeight = Math.max(1, window.innerHeight - markerY - 1);
+      observer = new IntersectionObserver((entries) => {
+        const visibleSections = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const activeEntry = visibleSections[visibleSections.length - 1];
+        const activePath = SECTION_ENTRIES.find((entry) => entry.id === activeEntry?.target.id)?.path;
+        if (activePath) {
+          setActiveSection((current) => (current === activePath ? current : activePath));
+        }
+      }, {
+        rootMargin: `-${markerY}px 0px -${markerHeight}px 0px`,
+      });
 
       for (const entry of SECTION_ENTRIES) {
-        const el = document.getElementById(entry.id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= markerY) {
-          currentPath = entry.path;
-        }
+        const section = document.getElementById(entry.id);
+        if (section) observer.observe(section);
       }
-
-      setActiveSection(currentPath);
     };
 
-    updateActiveFromScroll();
-    window.addEventListener('scroll', updateActiveFromScroll, { passive: true });
-    window.addEventListener('resize', updateActiveFromScroll, { passive: true });
+    observeSections();
+    window.addEventListener('resize', observeSections, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', updateActiveFromScroll);
-      window.removeEventListener('resize', updateActiveFromScroll);
+      observer?.disconnect();
+      window.removeEventListener('resize', observeSections);
     };
   }, [pathname]);
 
@@ -265,7 +272,7 @@ export function Navbar() {
                 {filteredProducts.map((item) => (
                   <div key={item.id} className="nav-search-card">
                     <div className="nav-search-card__thumb">
-                      <img src={item.image} alt={item.name} />
+                      <img src={item.image} alt={item.name} decoding="async" />
                     </div>
                     <div className="nav-search-card__info">
                       <span className="nav-search-card__cat">

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import * as THREE from 'three';
@@ -48,11 +48,28 @@ function createMiniClothGeometry(width, height, depthScale = 1.2) {
 
 function FooterRack3D() {
   const mountRef = useRef(null);
+  const [hasEnteredViewport, setHasEnteredViewport] = useState(false);
   const navigate = useNavigate();
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
 
   useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return undefined;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setHasEnteredViewport(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '200px 0px' });
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!hasEnteredViewport) return undefined;
     const container = mountRef.current;
     if (!container) return undefined;
 
@@ -81,12 +98,14 @@ function FooterRack3D() {
       camera.updateProjectionMatrix();
     };
 
+    const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+    const mobileRender = isMobile();
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !mobileRender,
       alpha: true,
-      powerPreference: 'high-performance',
+      powerPreference: mobileRender ? 'low-power' : 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileRender ? 1.25 : 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
@@ -215,6 +234,7 @@ function FooterRack3D() {
       if (!container) return;
       const w = container.clientWidth;
       const h = Math.max(container.clientHeight, 1);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile() ? 1.25 : 2));
       renderer.setSize(w, h);
       updateCamera(w, h);
     };
@@ -222,9 +242,17 @@ function FooterRack3D() {
 
     const timer = new THREE.Timer();
     let frameId = 0;
+    let lastFrameTime = 0;
+    let isInViewport = false;
 
     const animate = (timestamp) => {
+      if (!isInViewport) {
+        frameId = 0;
+        return;
+      }
       frameId = window.requestAnimationFrame(animate);
+      if (isMobile() && timestamp - lastFrameTime < 1000 / 30) return;
+      lastFrameTime = timestamp;
       timer.update(timestamp);
       const delta = Math.min(timer.getDelta(), 0.05);
       const elapsed = timer.getElapsed();
@@ -243,10 +271,20 @@ function FooterRack3D() {
       renderer.render(scene, camera);
     };
 
-    animate();
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      isInViewport = entry.isIntersecting;
+      if (isInViewport && !frameId) {
+        frameId = window.requestAnimationFrame(animate);
+      } else if (!isInViewport && frameId) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    }, { rootMargin: '100px 0px' });
+    visibilityObserver.observe(container);
 
     return () => {
       window.cancelAnimationFrame(frameId);
+      visibilityObserver.disconnect();
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
@@ -261,7 +299,7 @@ function FooterRack3D() {
       renderer.dispose();
       container.innerHTML = '';
     };
-  }, []);
+  }, [hasEnteredViewport]);
 
   return (
     <div

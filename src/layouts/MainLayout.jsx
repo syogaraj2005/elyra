@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Navbar } from '../components/navbar/Navbar';
 import { Footer } from '../components/footer/Footer';
@@ -10,7 +11,9 @@ export function MainLayout() {
     <div className="app-shell">
       <Navbar />
       <main className="app-main">
-        <Outlet />
+        <Suspense fallback={<div className="route-loading" role="status">Loading page...</div>}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </div>

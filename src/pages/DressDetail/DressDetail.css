@@ -340,6 +340,7 @@
 
   .dress-gallery__img {
     max-height: 340px;
+    filter: none;
   }
 
   .dress-specs__list > div {

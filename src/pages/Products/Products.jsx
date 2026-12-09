@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Play, ShoppingBag, Star, Zap } from 'lucide-react';
-import aboutStudioChair from '../../assets/images/about-studio-chair.jpg';
+import aboutStudioChair from '../../assets/images/about-studio-chair.webp';
 import { useCart } from '../../context/CartContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatPrice } from '../../utils/dresses';
@@ -110,6 +110,8 @@ export function Products({ embedded = false }) {
                 src={aboutStudioChair}
                 alt="Elyra tailored sand linen craftsmanship inside sunlit studio"
                 className="forest-video-img"
+                loading="lazy"
+                decoding="async"
               />
               <span className="forest-play-badge" aria-hidden="true">
                 <Play size={18} fill="currentColor" />
@@ -180,6 +182,7 @@ export function Products({ embedded = false }) {
                         alt={`${product.name} in ${product.colorName}`}
                         className="forest-card__img"
                         loading="lazy"
+                        decoding="async"
                       />
                       <div className="forest-card__quick">
                         <button
@@ -233,6 +236,7 @@ export function Products({ embedded = false }) {
                       alt={`${item.name} in ${item.colorName}`}
                       className="forest-card__img"
                       loading="lazy"
+                      decoding="async"
                     />
                     <div className="forest-card__quick">
                       <button
@@ -339,6 +343,7 @@ export function Products({ embedded = false }) {
                             alt={`${product.name} in ${product.colorName}`}
                             className="product-card__img"
                             loading="lazy"
+                            decoding="async"
                           />
                         </div>
 

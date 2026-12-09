@@ -120,6 +120,12 @@
   transition: transform var(--transition-base);
 }
 
+@media (max-width: 768px) {
+  .trending-card__img {
+    filter: none;
+  }
+}
+
 .trending-card:hover .trending-card__img {
   transform: scale(1.04);
 }

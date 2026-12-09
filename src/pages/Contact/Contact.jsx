@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ExternalLink, MapPin, Minus, Plus, Send } from 'lucide-react';
 import * as THREE from 'three';
-import contactHeroWoman from '../../assets/images/contact-hero-woman.png';
-import contactBlueDress from '../../assets/images/contact-blue-dress.png';
+import contactHeroWoman from '../../assets/images/contact-hero-woman.webp';
+import contactBlueDress from '../../assets/images/contact-blue-dress.webp';
 import { Button } from '../../components/buttons/Button';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { studioApi } from '../../services/api';
@@ -110,14 +110,16 @@ function ContactModel3D() {
       camera.updateProjectionMatrix();
     };
 
+    const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+    const mobileRender = isMobile();
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !mobileRender,
       alpha: true,
-      powerPreference: 'high-performance',
+      powerPreference: mobileRender ? 'low-power' : 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileRender ? 1.25 : 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !mobileRender;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -129,7 +131,7 @@ function ContactModel3D() {
 
     const keyLight = new THREE.DirectionalLight(0xfff9f2, 1.55);
     keyLight.position.set(-2.6, 5.8, 4.8);
-    keyLight.castShadow = true;
+    keyLight.castShadow = !mobileRender;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 16;
@@ -236,6 +238,10 @@ function ContactModel3D() {
       if (!container) return;
       const w = container.clientWidth;
       const h = Math.max(container.clientHeight, 1);
+      const mobile = isMobile();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2));
+      renderer.shadowMap.enabled = !mobile;
+      keyLight.castShadow = !mobile;
       renderer.setSize(w, h);
       updateCamera(w, h);
     };
@@ -243,9 +249,17 @@ function ContactModel3D() {
 
     const timer = new THREE.Timer();
     let frameId = 0;
+    let lastFrameTime = 0;
+    let isInViewport = false;
 
     const animate = (timestamp) => {
+      if (!isInViewport) {
+        frameId = 0;
+        return;
+      }
       frameId = window.requestAnimationFrame(animate);
+      if (isMobile() && timestamp - lastFrameTime < 1000 / 30) return;
+      lastFrameTime = timestamp;
       timer.update(timestamp);
       const delta = Math.min(timer.getDelta(), 0.05);
       const elapsed = timer.getElapsed();
@@ -264,10 +278,20 @@ function ContactModel3D() {
       renderer.render(scene, camera);
     };
 
-    animate();
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      isInViewport = entry.isIntersecting;
+      if (isInViewport && !frameId) {
+        frameId = window.requestAnimationFrame(animate);
+      } else if (!isInViewport && frameId) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    }, { rootMargin: '100px 0px' });
+    visibilityObserver.observe(container);
 
     return () => {
       window.cancelAnimationFrame(frameId);
+      visibilityObserver.disconnect();
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('pointerenter', onPointerEnter);
@@ -376,6 +400,7 @@ export function Contact() {
                     src={contactBlueDress}
                     alt="Elyra sapphire-blue dress showcase"
                     className="contact-intro-img"
+                    decoding="async"
                   />
                 </div>
               </div>

@@ -12,3 +12,11 @@
   flex: 1;
   padding-top: var(--navbar-height);
 }
+
+.route-loading {
+  min-height: calc(100vh - var(--navbar-height));
+  display: grid;
+  place-items: center;
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}

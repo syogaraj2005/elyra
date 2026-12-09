@@ -1,14 +1,26 @@
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { Home } from '../pages/Home/Home';
-import { About } from '../pages/About/About';
 import { Products } from '../pages/Products/Products';
 import { TrendingProducts } from '../pages/TrendingProducts/TrendingProducts';
 import { Testimonials } from '../pages/Testimonials/Testimonials';
-import { Contact } from '../pages/Contact/Contact';
-import { DressDetail } from '../pages/DressDetail/DressDetail';
-import { Policy } from '../pages/Policy/Policy';
-import { NotFound } from '../pages/NotFound/NotFound';
+
+const About = lazy(() =>
+  import('../pages/About/About').then((module) => ({ default: module.About }))
+);
+const Contact = lazy(() =>
+  import('../pages/Contact/Contact').then((module) => ({ default: module.Contact }))
+);
+const DressDetail = lazy(() =>
+  import('../pages/DressDetail/DressDetail').then((module) => ({ default: module.DressDetail }))
+);
+const Policy = lazy(() =>
+  import('../pages/Policy/Policy').then((module) => ({ default: module.Policy }))
+);
+const NotFound = lazy(() =>
+  import('../pages/NotFound/NotFound').then((module) => ({ default: module.NotFound }))
+);
 
 export function AppRoutes() {
   return (

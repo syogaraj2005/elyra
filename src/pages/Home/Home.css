@@ -39,7 +39,10 @@
 
 @media (max-width: 768px) {
   .home-stage {
+    height: calc(100dvh - var(--navbar-height));
     min-height: calc(100dvh - var(--navbar-height));
+    height: calc(100svh - var(--navbar-height));
+    min-height: calc(100svh - var(--navbar-height));
   }
 
   .mobile-rack-controls {
@@ -63,8 +66,8 @@
     text-align: center;
     padding: 0.45rem 0.9rem;
     border-radius: var(--radius-lg);
-    background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
-    backdrop-filter: blur(8px);
+    background-color: color-mix(in srgb, var(--color-surface) 96%, transparent);
+    backdrop-filter: none;
     border: 1px solid var(--color-border);
   }
 
