@@ -53,7 +53,6 @@ export function Products({ embedded = false }) {
 
   const [activeCategory, setActiveCategory] = useState('all');
   const [selectedSizes, setSelectedSizes] = useState({});
-  const [variantOverrides, setVariantOverrides] = useState({});
   const [addedId, setAddedId] = useState(null);
 
   const getSize = (id) => selectedSizes[id] || 'M';
@@ -76,15 +75,13 @@ export function Products({ embedded = false }) {
   if (embedded) {
     const categoryGridItems =
       activeCategory === 'all'
-        ? LINE_META.map((meta) => {
-            const line = PRODUCT_LINES[meta.key];
-            const overrideIdx = variantOverrides[meta.key] ?? 0;
-            return { ...line[overrideIdx], lineKey: meta.key, variants: line.slice(0, 3) };
-          })
+        ? LINE_META.map((meta) => ({
+            ...PRODUCT_LINES[meta.key][0],
+            lineKey: meta.key,
+          }))
         : PRODUCT_LINES[activeCategory].map((item, idx) => ({
             ...item,
             lineKey: activeCategory,
-            variants: PRODUCT_LINES[activeCategory].slice(0, 3),
             badgeText: idx === 0 ? 'BEST SELLER' : 'LIMITED DROP',
           }));
 
@@ -209,29 +206,6 @@ export function Products({ embedded = false }) {
                         <h4>{product.name}</h4>
                         <span className="forest-card__price">{formatPrice(product.price)}</span>
                       </div>
-
-                      <div className="forest-card__swatches" aria-label="Color options">
-                        {product.variants.map((variant, vIdx) => (
-                          <button
-                            key={variant.id}
-                            type="button"
-                            className={`forest-swatch ${
-                              variant.id === product.id ? 'forest-swatch--active' : ''
-                            }`}
-                            style={{ backgroundColor: variant.swatch }}
-                            title={variant.colorName}
-                            aria-label={`Preview ${variant.colorName}`}
-                            onClick={() => {
-                              if (activeCategory === 'all') {
-                                setVariantOverrides((prev) => ({
-                                  ...prev,
-                                  [product.lineKey]: vIdx,
-                                }));
-                              }
-                            }}
-                          />
-                        ))}
-                      </div>
                     </div>
                   </article>
                 );
@@ -284,15 +258,6 @@ export function Products({ embedded = false }) {
                     <div className="forest-card__info">
                       <h4>{item.name}</h4>
                       <span className="forest-card__price">{formatPrice(item.price)}</span>
-                    </div>
-                    <div className="forest-card__swatches">
-                      {PRODUCT_LINES[item.category].slice(0, 3).map((v) => (
-                        <span
-                          key={v.id}
-                          className="forest-swatch"
-                          style={{ backgroundColor: v.swatch }}
-                        />
-                      ))}
                     </div>
                   </div>
                 </article>
