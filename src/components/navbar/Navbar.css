@@ -31,17 +31,10 @@
   z-index: 105;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
   font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: 600;
   letter-spacing: -0.01em;
-}
-
-.navbar__logo {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
 }
 
 .navbar__nav {

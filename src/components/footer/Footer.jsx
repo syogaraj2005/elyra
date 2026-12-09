@@ -9,7 +9,6 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import brandMark from '../../assets/icons/brand-mark.svg';
 import { BRAND, NAV_LINKS } from '../../utils/constants';
 import { isValidEmail } from '../../utils/helpers';
 import './Footer.css';
@@ -69,7 +68,6 @@ export function Footer() {
         {/* Brand, Newsletter & Socials */}
         <div className="footer__brand-col">
           <Link to="/" className="footer__brand-wrap" onClick={(e) => handleSectionLink(e, '/')}>
-            <img src={brandMark} alt="" width="30" height="30" />
             <h3 className="footer__brand">{BRAND.name}</h3>
           </Link>
           <p className="footer__tagline">{BRAND.tagline}</p>

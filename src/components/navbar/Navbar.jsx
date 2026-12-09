@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { BRAND, NAV_LINKS } from '../../utils/constants';
-import brandMark from '../../assets/icons/brand-mark.svg';
 import './Navbar.css';
 
 const SECTION_ENTRIES = [
@@ -92,7 +91,6 @@ export function Navbar() {
           className="navbar__brand"
           onClick={(e) => handleNavClick(e, '/')}
         >
-          <img src={brandMark} alt="" className="navbar__logo" width="32" height="32" />
           <span className="navbar__brand-text">{BRAND.name}</span>
         </Link>
 
