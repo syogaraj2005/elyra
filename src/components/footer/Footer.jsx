@@ -23,8 +23,8 @@ const SECTION_IDS = {
 };
 
 const FOOTER_RACK_DRESSES = [
-  { dress: DRESSES[0], x: -0.7, restY: 0.16 },
-  { dress: DRESSES[3], x: 0.7, restY: -0.16 },
+  { dress: DRESSES[0], x: -0.92, restY: 0.14 },
+  { dress: DRESSES[3], x: 0.92, restY: -0.14 },
 ];
 
 function createMiniClothGeometry(width, height, depthScale = 1.2) {
@@ -77,8 +77,8 @@ function FooterRack3D() {
     const updateCamera = (w, h) => {
       const aspect = Math.max(w / Math.max(h, 1), 0.75);
       const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(34 / 2));
-      const minZForHeight = 5.65;
-      const minZForWidth = 1.98 / (aspect * tanHalfFov);
+      const minZForHeight = 5.75;
+      const minZForWidth = 2.28 / (aspect * tanHalfFov);
       camera.aspect = w / Math.max(h, 1);
       camera.position.set(0, 2.02, Math.max(minZForHeight, minZForWidth));
       camera.lookAt(0, 1.98, 0.12);
@@ -124,7 +124,7 @@ function FooterRack3D() {
       metalness: 0.86,
     });
 
-    const barLength = 3.04;
+    const barLength = 3.84;
     const barGeo = new THREE.CylinderGeometry(0.036, 0.036, barLength, 28);
     barGeo.rotateZ(Math.PI / 2);
     const barMesh = new THREE.Mesh(barGeo, steelMat);
@@ -166,7 +166,7 @@ function FooterRack3D() {
       root.add(clothMesh);
 
       const hitMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(1.1, dressHeight, 0.7),
+        new THREE.BoxGeometry(1.38, dressHeight, 0.7),
         new THREE.MeshBasicMaterial({ visible: false })
       );
       hitMesh.position.set(0, -dressHeight / 2, 0);
